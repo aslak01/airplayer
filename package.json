@@ -1,0 +1,23 @@
+{
+  "name": "airplay-node-hls",
+  "version": "1.0.0",
+  "description": "AirPlay streaming via Node + HLS pipeline",
+  "main": "server-hls.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server-hls.js",
+    "dev": "node server-hls.js"
+  },
+  "keywords": [
+    "airplay",
+    "hls",
+    "streaming",
+    "ffmpeg"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "cors": "^2.8.5"
+  }
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirPlay HLS Stream</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 100%;
+            background: #000;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info p {
+            margin: 5px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.ready {
+            background: #4CAF50;
+        }
+
+        .status.waiting {
+            background: #FF9800;
+        }
+
+        .status.error {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AirPlay HLS Stream</h1>
+
+        <video id="video" controls autoplay playsinline>
+            <source src="/stream/playlist.m3u8" type="application/vnd.apple.mpegurl">
+            Your browser does not support HLS playback.
+        </video>
+
+        <div class="info">
+            <p><strong>Status:</strong> <span class="status waiting" id="status">Waiting for stream...</span></p>
+            <p><strong>Instructions:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 5px;">
+                <li>Click the AirPlay icon in the video controls</li>
+                <li>Select your Apple TV or AirPlay-enabled device</li>
+                <li>Make sure this device and your Apple TV are on the same network</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const statusEl = document.getElementById('status');
+
+        // Check if stream is available
+        function checkStream() {
+            fetch('/stream/playlist.m3u8')
+                .then(response => {
+                    if (response.ok) {
+                        statusEl.textContent = 'Stream Ready';
+                        statusEl.className = 'status ready';
+                        video.load();
+                    } else {
+                        statusEl.textContent = 'Waiting for stream...';
+                        statusEl.className = 'status waiting';
+                        setTimeout(checkStream, 2000);
+                    }
+                })
+                .catch(err => {
+                    statusEl.textContent = 'Waiting for stream...';
+                    statusEl.className = 'status waiting';
+                    setTimeout(checkStream, 2000);
+                });
+        }
+
+        // Start checking
+        checkStream();
+
+        // Video event listeners
+        video.addEventListener('loadedmetadata', () => {
+            console.log('Stream loaded');
+        });
+
+        video.addEventListener('error', (e) => {
+            console.error('Video error:', e);
+            statusEl.textContent = 'Stream Error';
+            statusEl.className = 'status error';
+        });
+
+        video.addEventListener('playing', () => {
+            statusEl.textContent = 'Playing';
+            statusEl.className = 'status ready';
+        });
+    </script>
+</body>
+</html>
